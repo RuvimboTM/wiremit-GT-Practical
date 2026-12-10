@@ -2,10 +2,17 @@ using Npgsql;
 using NpgsqlTypes;
 using Wiremit.Transfers.Api.Services;
 
-
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddOpenApi();
+
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("WebUiCors", policy =>
+        policy.WithOrigins("http://localhost:5500", "http://127.0.0.1:5500")
+              .AllowAnyHeader()
+              .AllowAnyMethod());
+});
 
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
     ?? throw new InvalidOperationException("Connection string 'DefaultConnection' is not configured.");
@@ -13,6 +20,8 @@ var connectionString = builder.Configuration.GetConnectionString("DefaultConnect
 builder.Services.AddSingleton(_ => NpgsqlDataSource.Create(connectionString));
 
 var app = builder.Build();
+
+app.UseCors("WebUiCors");
 
 if (app.Environment.IsDevelopment())
 {
