@@ -1,0 +1,42 @@
+﻿name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: wiremit_transfers
+          POSTGRES_USER: wiremit
+          POSTGRES_PASSWORD: wiremit_dev_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Restore dependencies
+        run: dotnet restore tests/Wiremit.Transfers.Api.Tests/Wiremit.Transfers.Api.Tests.csproj
+
+      - name: Run tests
+        env:
+          ConnectionStrings__DefaultConnection: "Host=localhost;Port=5432;Database=wiremit_transfers;Username=wiremit;Password=wiremit_dev_password"
+        run: dotnet test tests/Wiremit.Transfers.Api.Tests/Wiremit.Transfers.Api.Tests.csproj --no-restore
