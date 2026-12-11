@@ -2,6 +2,9 @@
 
 A small money-transfer app: a PostgreSQL database, a .NET 10 minimal API, and a plain HTML/JS web UI. Customers send money to their saved recipients; each transfer gets a 3% fee (minimum 2.00) and starts as `PENDING`.
 
+# What i Focused on
+
+- I focused mainly on the data to make sure that the customer records and transactions depend on a clean and relational schema and backend to make sure the endpoints are accurately validated.Moreover, the data part is my strongest area followed by the backend hence the focus. I tried to make sure that those two areas especially the database are well done. However I did spend more time on the DevOps because its not my strongest area and I was eager to understand and learn how everything works. Moreover, I realised how the DevOps wire everything together.
 | Part | Where | URL |
 |---|---|---|
 | Web UI | `Web/` (served by nginx) | http://localhost:5500 |
@@ -98,7 +101,6 @@ dotnet test tests\Wiremit.Transfers.Api.Tests\Wiremit.Transfers.Api.Tests.csproj
 ```
 
 >
-
 
 To run queries against the running database:
 
