@@ -40,6 +40,44 @@ app.MapGet("/health", async (NpgsqlDataSource db, CancellationToken ct) =>
     return Results.Ok(new { status = "ok" });
 });
 
+// GET /customers
+app.MapGet("/customers", async (NpgsqlDataSource db, CancellationToken ct) =>
+{
+    await using var conn = await db.OpenConnectionAsync(ct);
+    await using var cmd = new NpgsqlCommand(
+        "SELECT id, full_name FROM customers ORDER BY full_name;", conn);
+
+    var customers = new List<CustomerResponse>();
+    await using var reader = await cmd.ExecuteReaderAsync(ct);
+    while (await reader.ReadAsync(ct))
+    {
+        customers.Add(new CustomerResponse(reader.GetInt32(0), reader.GetString(1)));
+    }
+
+    return Results.Ok(customers);
+});
+
+// GET /customers/{id}/recipients
+app.MapGet("/customers/{id:int}/recipients", async (int id, NpgsqlDataSource db, CancellationToken ct) =>
+{
+    await using var conn = await db.OpenConnectionAsync(ct);
+    await using var cmd = new NpgsqlCommand(
+        "SELECT id, full_name, country_code FROM recipients WHERE customer_id = @id ORDER BY full_name;", conn);
+    cmd.Parameters.AddWithValue("id", id);
+
+    var recipients = new List<RecipientResponse>();
+    await using var reader = await cmd.ExecuteReaderAsync(ct);
+    while (await reader.ReadAsync(ct))
+    {
+        recipients.Add(new RecipientResponse(
+            reader.GetInt32(0),
+            reader.GetString(1),
+            reader.GetString(2)));
+    }
+
+    return Results.Ok(recipients);
+});
+
 // POST /transfers
 app.MapPost("/transfers", async (CreateTransferRequest request, NpgsqlDataSource db, CancellationToken ct) =>
 {
@@ -233,4 +271,9 @@ record TransferResponse(
     string Status,
     DateTimeOffset CreatedAt
 );
+
+record CustomerResponse(int Id, string FullName);
+
+record RecipientResponse(int Id, string FullName, string CountryCode);
+
 public partial class Program { }

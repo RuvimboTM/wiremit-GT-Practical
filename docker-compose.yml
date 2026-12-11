@@ -31,5 +31,16 @@ services:
       db:
         condition: service_healthy
 
+  # Serves the static web UI from ./Web on http://localhost:5500
+  # (port 5500 is the origin the API's CORS policy allows)
+  web:
+    image: nginx:alpine
+    ports:
+      - "5500:80"
+    volumes:
+      - ./Web:/usr/share/nginx/html:ro
+    depends_on:
+      - api
+
 volumes:
   pgdata:
