@@ -33,6 +33,11 @@ jobs:
         with:
           dotnet-version: "10.0.x"
 
+      - name: Load database schema and seed data
+        env:
+          PGPASSWORD: wiremit_dev_password
+        run: psql -h localhost -U wiremit -d wiremit_transfers -v ON_ERROR_STOP=1 -f db/schema.sql
+
       - name: Restore dependencies
         run: dotnet restore tests/Wiremit.Transfers.Api.Tests/Wiremit.Transfers.Api.Tests.csproj
 
